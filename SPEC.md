@@ -828,7 +828,7 @@ PaperKnife+ PC does the everyday PDF jobs on a Windows PC without sending the fi
 
 **Acceptance:** none: a release practice, checked by its gates and the `main` ruleset.
 
-**Since:** 2026-12-10 · owner · migrated
+**Since:** 2026-12-10 · owner · agreed rewording
 
 ## Acceptance list
 
