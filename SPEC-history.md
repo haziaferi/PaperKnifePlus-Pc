@@ -90,3 +90,4 @@ Not a source of current rules: `SPEC.md` is. One line per change, newest at the 
 - 2026-11-27 · R56 · added · image pages sized by a scan's resolution, fitted to A4 · builder
 - 2026-12-10 · R50 · changed · gate = CI job gate + CodeQL as required checks; lint covers all of paperknife and tests; launch and frozen stay local; frozen = every selftest row ok · builder
 - 2026-12-10 · R51 · changed · phase 2 is a pull request merged by the owner into GitHub main (structures branch gone) · owner
+- 2026-12-10 · R51 · changed · wording agreed by the owner, who merged it in PR #4 · owner · bda2742
