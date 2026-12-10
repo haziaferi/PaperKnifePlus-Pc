@@ -88,3 +88,5 @@ Not a source of current rules: `SPEC.md` is. One line per change, newest at the 
 - 2026-11-27 · R01 · changed · evidence cites docs/purpose-map.md (refreshed purpose map) · builder
 - 2026-11-27 · R55 · added · Remove blank pages finds scanned pages of empty paper · builder
 - 2026-11-27 · R56 · added · image pages sized by a scan's resolution, fitted to A4 · builder
+- 2026-12-10 · R50 · changed · gate = CI job gate + CodeQL as required checks; lint covers all of paperknife and tests; launch and frozen stay local · builder
+- 2026-12-10 · R51 · changed · phase 2 is a pull request merged by the owner into GitHub main (structures branch gone) · owner

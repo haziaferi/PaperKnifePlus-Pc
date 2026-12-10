@@ -790,41 +790,45 @@ PaperKnife+ PC does the everyday PDF jobs on a Windows PC without sending the fi
 
 ### D-R50 · Gate
 
-**Rule:** A change is merged only after the rows below pass.
+**Rule:** A change is merged into `main` only after the rows below pass. The CI rows are required checks of the `main` ruleset on GitHub; the builder runs the local rows before asking for a merge.
 
 **Values:**
 
-| Check | Command | Runs |
-|---|---|---|
-| core suite | `pytest -q -p no:cacheprovider tests` without `tests/qt` | every merge |
-| Qt suite | `pytest -q -p no:cacheprovider tests/qt` with `QT_QPA_PLATFORM=offscreen` | every merge |
-| lint | `ruff check` on the changed files, no finding beyond the base | every merge |
-| launch | `python -m paperknife.qt` stays up 12 s with an empty log | every merge |
-| frozen | `PaperKnifePlusPC.exe --selftest` 34/34 | every installer |
+| Check | Command | Where | Runs |
+|---|---|---|---|
+| lint | `ruff check paperknife tests --select F,E9,B`, no finding | CI job `gate` | every pull request |
+| compile | `python -m compileall -q paperknife` | CI job `gate` | every pull request |
+| core suite | `pytest -q -p no:cacheprovider tests --ignore=tests/qt` | CI job `gate` | every pull request |
+| Qt suite | `pytest -q -p no:cacheprovider tests/qt` with `QT_QPA_PLATFORM=offscreen` | CI job `gate` | every pull request |
+| code scanning | CodeQL `Analyze (python)` and `Analyze (actions)`; an error alert or a high or critical security alert blocks | CI | every pull request |
+| launch | `python -m paperknife.qt` stays up 12 s with an empty log | builder, locally | every pull request |
+| frozen | `PaperKnifePlusPC.exe --selftest` 34/34 | builder, locally | every installer |
 
-**Evidence:** The core and Qt suites run separately: one run over `tests/` clashes their conftests. Known flakes: `test_batch_ocr_finds_tesseract_in_its_default_folder_off_path`, and OCR tests under a long full run; each passes alone.
+**Evidence:** `.github/workflows/ci.yml` job `gate` runs the lint, compile and both suites on `windows-latest` with Tesseract installed; `.github/workflows/codeql.yml` runs the two analyses; ruleset `main` (id 28185124) requires `gate`, `Analyze (python)` and `Analyze (actions)` and blocks on CodeQL alerts; checked 2026-12-10. The core and Qt suites run separately: one run over `tests/` clashes their conftests. Known flakes: `test_batch_ocr_finds_tesseract_in_its_default_folder_off_path`, and OCR tests under a long full run; each passes alone.
 
-**Acceptance:** none: the gate is how the other rules are checked.
+**Acceptance:** The `main` ruleset lists `gate`, `Analyze (python)` and `Analyze (actions)` as required checks, and `ci.yml` runs the four `gate` rows above.
 
-**Since:** 2026-11-22 · builder · migrated
+**Since:** 2026-12-10 · builder · migrated
 
 ## 11. Rollout
 
 ### D-R51 · Release path
 
-**Rule:** A change moves along the phases below only when its gate holds, and goes back one phase when its rollback trigger fires.
+**Rule:** A change moves along the phases below only when its gate holds, and goes back one phase when its rollback trigger fires. Changes reach `main` only through a pull request that the owner reviews and merges; nothing is pushed straight to `main`, and every push passes `publish_check.py` first.
 
 **Values:**
 
 | Phase | Where | Gate to the next | Rollback trigger |
 |---|---|---|---|
-| 1 | a feature branch | R50 and the owner's look at shots | a failing gate row |
-| 2 | `structures`, then `main` | the owner says merge | a defect found in the owner's walk |
+| 1 | a feature branch on GitHub, with its pull request | R50, and the owner's look at shots | a failing gate row |
+| 2 | `main` on GitHub | the owner merges the pull request | a defect found in the owner's walk |
 | 3 | the installer | frozen selftest and the owner's Explorer install | the owner's install check fails, or a report of lost data |
 
-**Acceptance:** none: a release practice, checked by its gates.
+**Evidence:** `README.md` "Come arrivano le modifiche (how changes land)"; ruleset `main` (id 28185124) requires a pull request and blocks deletion and force pushes, with no bypass; checked 2026-12-10.
 
-**Since:** 2026-10-15 · owner · migrated
+**Acceptance:** none: a release practice, checked by its gates and the `main` ruleset.
+
+**Since:** 2026-12-10 · owner · migrated
 
 ## Acceptance list
 
@@ -876,6 +880,7 @@ PaperKnife+ PC does the everyday PDF jobs on a Windows PC without sending the fi
 - R46 · Save to a file another program holds: For each row's cause (a process holding the file with no shared delete access, the read-only attribute, a folder denying write, a full test volume) Save shows that row's line, the `*` stays, and no `.part` or `.bak` file remains.
 - R47 · File changed on disk while open: A file touched by another process after opening shows the question on Save; "Cancel" leaves both the file and the `*` as they were; an untouched file saves with no question.
 - R48 · Ctrl+S on Preferences: With an unsaved document and Preferences shown, `Ctrl+S` removes the `*` and leaves the preferences unsaved.
+- R50 · Gate: The `main` ruleset lists `gate`, `Analyze (python)` and `Analyze (actions)` as required checks, and `ci.yml` runs the four `gate` rows above.
 
 ## Out of scope
 
