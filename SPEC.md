@@ -802,9 +802,9 @@ PaperKnife+ PC does the everyday PDF jobs on a Windows PC without sending the fi
 | Qt suite | `pytest -q -p no:cacheprovider tests/qt` with `QT_QPA_PLATFORM=offscreen` | CI job `gate` | every pull request |
 | code scanning | CodeQL `Analyze (python)` and `Analyze (actions)`; an error alert or a high or critical security alert blocks | CI | every pull request |
 | launch | `python -m paperknife.qt` stays up 12 s with an empty log | builder, locally | every pull request |
-| frozen | `PaperKnifePlusPC.exe --selftest` 34/34 | builder, locally | every installer |
+| frozen | `PaperKnifePlusPC.exe --selftest report.txt`, every row of the report "ok" | builder, locally | every installer |
 
-**Evidence:** `.github/workflows/ci.yml` job `gate` runs the lint, compile and both suites on `windows-latest` with Tesseract installed; `.github/workflows/codeql.yml` runs the two analyses; ruleset `main` (id 28185124) requires `gate`, `Analyze (python)` and `Analyze (actions)` and blocks on CodeQL alerts; checked 2026-12-10. The core and Qt suites run separately: one run over `tests/` clashes their conftests. Known flakes: `test_batch_ocr_finds_tesseract_in_its_default_folder_off_path`, and OCR tests under a long full run; each passes alone.
+**Evidence:** `.github/workflows/ci.yml` job `gate` runs the lint, compile and both suites on `windows-latest` with Tesseract installed; `.github/workflows/codeql.yml` runs the two analyses; ruleset `main` (id 28185124) requires `gate`, `Analyze (python)` and `Analyze (actions)` and blocks on CodeQL alerts; checked 2026-12-10. `paperknife/qt/selftest.py` writes one row per tool page in `QT_PAGES`, per optional library and per platform check, so its count follows the tools: 31 rows on 2026-12-10 (23 pages, 5 libraries, 3 others); `tests/qt/test_selftest.py` ties the page rows to `QT_PAGES`. The core and Qt suites run separately: one run over `tests/` clashes their conftests. Known flakes: `test_batch_ocr_finds_tesseract_in_its_default_folder_off_path`, and OCR tests under a long full run; each passes alone.
 
 **Acceptance:** The `main` ruleset lists `gate`, `Analyze (python)` and `Analyze (actions)` as required checks, and `ci.yml` runs the four `gate` rows above.
 
@@ -814,7 +814,7 @@ PaperKnife+ PC does the everyday PDF jobs on a Windows PC without sending the fi
 
 ### D-R51 · Release path
 
-**Rule:** A change moves along the phases below only when its gate holds, and goes back one phase when its rollback trigger fires. Changes reach `main` only through a pull request that the owner reviews and merges; nothing is pushed straight to `main`, and every push passes `publish_check.py` first.
+**Rule:** A change moves along the phases below only when its gate holds, and goes back one phase when its rollback trigger fires. Changes reach `main` only through a pull request that the owner reviews and merges; nothing is pushed straight to `main`, and every push first passes the owner's publish check, a pre-push hook on the owner's PC that blocks personal data.
 
 **Values:**
 
